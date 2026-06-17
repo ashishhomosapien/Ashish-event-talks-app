@@ -39,6 +39,58 @@
     --drawer-width: 420px;
 }
 
+/* --- LIGHT THEME OVERRIDES --- */
+body.light-theme {
+    --bg-dark: #f8fafc;
+    --surface-dark: rgba(255, 255, 255, 0.75);
+    --surface-border: rgba(0, 0, 0, 0.08);
+    --surface-hover: rgba(0, 0, 0, 0.02);
+    
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    
+    /* Slightly higher contrast colors for readability in light mode */
+    --primary: #0284c7;
+    --primary-glow: rgba(2, 132, 199, 0.1);
+    --secondary: #7c3aed;
+    --accent: #0284c7;
+    
+    --color-feat-glow: rgba(16, 185, 129, 0.1);
+    --color-announce-glow: rgba(59, 130, 246, 0.1);
+    --color-breaking-glow: rgba(239, 68, 68, 0.1);
+    --color-issue-glow: rgba(245, 158, 11, 0.1);
+    --color-change-glow: rgba(168, 85, 247, 0.1);
+    --color-general-glow: rgba(107, 114, 128, 0.1);
+}
+
+body.light-theme .bg-glow {
+    opacity: 0.15;
+}
+
+body.light-theme .chip {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+body.light-theme .chip:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--text-primary);
+}
+
+body.light-theme .selected-note-preview {
+    background: rgba(0, 0, 0, 0.02);
+}
+
+body.light-theme #tweetTextArea {
+    background: #ffffff;
+    border-color: rgba(0, 0, 0, 0.15);
+}
+
+body.light-theme .day-node {
+    background: #f8fafc;
+}
+
+
 /* --- BASE STYLES --- */
 * {
     margin: 0;
@@ -800,6 +852,35 @@ body {
     border-color: var(--color-feat);
     transform: translateY(-1px);
     box-shadow: 0 4px 25px rgba(16, 185, 129, 0.15);
+}
+
+/* Theme Toggle Button */
+.theme-toggle-btn {
+    background: var(--surface-dark);
+    border: 1px solid var(--surface-border);
+    color: var(--text-primary);
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--transition-smooth);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+}
+
+.theme-toggle-btn:hover {
+    background: rgba(255,255,255,0.05);
+    border-color: var(--primary);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 25px var(--primary-glow);
+}
+
+body.light-theme .theme-toggle-btn:hover {
+    background: rgba(0, 0, 0, 0.02);
+    border-color: var(--primary);
 }
 .card-tweet-btn {
     background: transparent;
