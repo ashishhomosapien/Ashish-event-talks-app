@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BigQuery Release Watcher</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Main Style Sheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Background Glow Elements -->
+    <div class="bg-glow bg-glow-1"></div>
+    <div class="bg-glow bg-glow-2"></div>
+    <div class="bg-glow bg-glow-3"></div>
+
+    <div class="app-container">
+        <!-- Sidebar / Tweet Panel -->
+        <aside class="tweet-drawer" id="tweetDrawer">
+            <div class="drawer-header">
+                <h3><i class="fa-brands fa-x-twitter"></i> Compose Tweet</h3>
+                <button class="close-drawer-btn" id="closeDrawerBtn" aria-label="Close panel">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            
+            <div class="drawer-content">
+                <div class="selected-note-preview">
+                    <span class="preview-badge" id="previewBadge">Feature</span>
+                    <span class="preview-date" id="previewDate">June 15, 2026</span>
+                    <div class="preview-body" id="previewBody">
+                        Selecting an update...
+                    </div>
+                </div>
+
+                <div class="tweet-composer-card">
+                    <label for="tweetTextArea">Edit your post text:</label>
+                    <textarea id="tweetTextArea" maxlength="280" placeholder="What's happening?"></textarea>
+                    
+                    <div class="composer-footer">
+                        <div class="char-counter-container">
+                            <span id="charCount">0</span>/280
+                            <svg class="progress-ring" width="24" height="24">
+                                <circle class="progress-ring__circle" stroke="#1d2c3f" stroke-width="3" fill="transparent" r="9" cx="12" cy="12"/>
+                                <circle class="progress-ring__circle-progress" id="progressRing" stroke="#00A3FF" stroke-width="3" fill="transparent" r="9" cx="12" cy="12"/>
+                            </svg>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Twitter Preview (Real UI Mockup) -->
+                <div class="x-preview-card">
+                    <div class="x-preview-header">
+                        <div class="x-avatar">
+                            <i class="fa-solid fa-cloud-bolt"></i>
+                        </div>
+                        <div class="x-user-details">
+                            <div class="x-name">BigQuery Watcher <i class="fa-solid fa-circle-check x-verified"></i></div>
+                            <div class="x-username">@bq_release_feed</div>
+                        </div>
+                        <div class="x-ellipsis"><i class="fa-solid fa-ellipsis"></i></div>
+                    </div>
+                    <div class="x-preview-text" id="xPreviewText">
+                        Selecting an update...
+                    </div>
+                    <div class="x-preview-meta">
+                        <span id="xPreviewTime">3:16 PM</span> &middot; <span id="xPreviewDate">Jun 17, 2026</span>
+                    </div>
+                    <div class="x-preview-actions">
+                        <span><i class="fa-regular fa-comment"></i> 0</span>
+                        <span><i class="fa-solid fa-retweet"></i> 0</span>
+                        <span><i class="fa-regular fa-heart"></i> 0</span>
+                        <span><i class="fa-regular fa-bookmark"></i></span>
+                        <span><i class="fa-solid fa-share-nodes"></i></span>
+                    </div>
+                </div>
+
+                <button class="tweet-submit-btn" id="tweetSubmitBtn">
+                    <i class="fa-brands fa-x-twitter"></i> Share on X
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="app-header">
+                <div class="brand">
+                    <div class="brand-icon">
+                        <i class="fa-solid fa-database"></i>
+                        <div class="brand-icon-glow"></div>
+                    </div>
+                    <div class="brand-text">
+                        <h1>BigQuery <span>Release Watcher</span></h1>
+                        <p>Real-time insights and updates directly from Google Cloud</p>
+                    </div>
+                </div>
+
+                <div class="header-actions">
+                    <button class="refresh-btn" id="refreshBtn" title="Refresh Release Notes">
+                        <i class="fa-solid fa-rotate-right" id="refreshIcon"></i>
+                        <span>Refresh Notes</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Filter Categories Bar -->
+            <section class="filter-section">
+                <div class="filter-title">Filter by Category:</div>
+                <div class="filter-chips">
+                    <button class="chip active" data-filter="all">All Updates</button>
+                    <button class="chip" data-filter="Feature"><span class="dot feat"></span>Features</button>
+                    <button class="chip" data-filter="Announcement"><span class="dot announce"></span>Announcements</button>
+                    <button class="chip" data-filter="Breaking"><span class="dot breaking"></span>Breaking</button>
+                    <button class="chip" data-filter="Issue"><span class="dot issue"></span>Issues</button>
+                    <button class="chip" data-filter="Change"><span class="dot change"></span>Changes</button>
+                </div>
+            </section>
+
+            <!-- Loading & Error States -->
+            <div class="loader-container" id="loader">
+                <div class="spinner">
+                    <div class="double-bounce1"></div>
+                    <div class="double-bounce2"></div>
+                </div>
+                <p>Fetching the latest updates from Google Cloud...</p>
+            </div>
+
+            <div class="error-container hide" id="errorState">
+                <i class="fa-solid fa-circle-exclamation error-icon"></i>
+                <h3>Failed to load release notes</h3>
+                <p id="errorMessage">Please check your internet connection or try again later.</p>
+                <button class="retry-btn" id="retryBtn">Try Again</button>
+            </div>
+
+            <!-- News Feed Content -->
+            <section class="feed-section hide" id="feedSection">
+                <div class="feed-timeline" id="feedTimeline">
+                    <!-- Cards will be dynamically injected here -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Main JavaScript Logic -->
+    <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>
