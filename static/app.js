@@ -140,6 +140,9 @@ document.addEventListener('DOMContentLoaded', () => {
                             ${update.html}
                         </div>
                         <div class="card-footer">
+                            <button class="card-copy-btn" data-text="${update.text.replace(/"/g, '&quot;')}" data-category="${update.category}" data-date="${formattedDate}">
+                                <i class="fa-regular fa-copy"></i> Copy Note
+                            </button>
                             <button class="card-tweet-btn ${selectedUpdate && selectedUpdate.id === update.id ? 'selected' : ''}" data-date="${formattedDate}">
                                 <i class="fa-brands fa-x-twitter"></i> Select to Tweet
                             </button>
@@ -151,6 +154,26 @@ document.addEventListener('DOMContentLoaded', () => {
                     selectBtn.addEventListener('click', (e) => {
                         e.stopPropagation();
                         selectUpdateForTweet(update, formattedDate);
+                    });
+
+                    // Handle copy to clipboard click
+                    const copyBtn = card.querySelector('.card-copy-btn');
+                    copyBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        const date = copyBtn.getAttribute('data-date');
+                        const category = copyBtn.getAttribute('data-category');
+                        const text = copyBtn.getAttribute('data-text');
+                        const copyPayload = `BigQuery ${category} Update (${date})\n\n${text}\n\nSource: https://docs.google.com/bigquery/docs/release-notes`;
+                        
+                        navigator.clipboard.writeText(copyPayload).then(() => {
+                            const originalHTML = copyBtn.innerHTML;
+                            copyBtn.innerHTML = `<i class="fa-solid fa-check"></i> Copied!`;
+                            copyBtn.classList.add('copied');
+                            setTimeout(() => {
+                                copyBtn.innerHTML = originalHTML;
+                                copyBtn.classList.remove('copied');
+                            }, 2000);
+                        });
                     });
 
                     grid.appendChild(card);
@@ -293,6 +316,54 @@ document.addEventListener('DOMContentLoaded', () => {
             renderFeed();
         });
     });
+
+    // Export to CSV helper
+    function escapeCSV(val) {
+        if (val === null || val === undefined) return "";
+        let str = String(val);
+        str = str.replace(/"/g, '""');
+        if (str.includes(',') || str.includes('\n') || str.includes('\r') || str.includes('"')) {
+            return `"${str}"`;
+        }
+        return str;
+    }
+
+    function exportVisibleNotesToCSV() {
+        let csvRows = [];
+        csvRows.push(['Date', 'Category', 'Update Content', 'Source Link'].map(escapeCSV).join(','));
+        
+        releaseNotesData.forEach(day => {
+            const filteredUpdates = day.updates.filter(update => {
+                return activeFilter === 'all' || update.category.toLowerCase() === activeFilter.toLowerCase();
+            });
+            
+            filteredUpdates.forEach(update => {
+                csvRows.push([
+                    day.date,
+                    update.category,
+                    update.text,
+                    day.link
+                ].map(escapeCSV).join(','));
+            });
+        });
+        
+        const csvString = csvRows.join('\n');
+        const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.setAttribute('href', url);
+        link.setAttribute('download', `bigquery_release_notes_${activeFilter}_export.csv`);
+        link.style.visibility = 'hidden';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // Export Action
+    const exportBtn = document.getElementById('exportBtn');
+    if (exportBtn) {
+        exportBtn.addEventListener('click', exportVisibleNotesToCSV);
+    }
 
     // Refresh Action
     refreshBtn.addEventListener('click', fetchReleaseNotes);
